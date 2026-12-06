@@ -24,6 +24,7 @@ async def test_health_check_answers_ok(session):
 async def test_course_bot_builds_and_handles_events(session, valid_env):
   bot = CourseBot(SFUClient(session, base_url="http://unused"), config.load(valid_env))
   assert bot.intents.members
+  assert bot.allowed_mentions.to_dict() == {'parse': []}  # user input echoed in replies can't ping anyone
   await bot.on_connect()
   await bot.on_disconnect()
   assert await bot.tree.interaction_check(None)
@@ -44,6 +45,8 @@ async def test_study_guard_ignores_other_voice_channels(session, valid_env):
   # roles never synced and the bot isn't logged in: anything past the early return would raise
   await bot.study_guard.on_voice_state_update(member, voice(None), voice(99))
   await bot.study_guard.on_voice_state_update(member, voice(99), voice(None))
+  bot.superseded = True  # a newer copy handles the study-time channel during a deploy
+  await bot.study_guard.on_voice_state_update(member, voice(None), voice(settings.study_time_config.vc_channel_id))
   assert not bot.study_guard.policy.joins
 
 

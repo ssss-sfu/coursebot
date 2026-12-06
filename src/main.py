@@ -27,7 +27,12 @@ class CourseBot(commands.Bot):
   def __init__(self, sfu: SFUClient, settings: config.Config):
     intents = discord.Intents.default()
     intents.members = True
-    super().__init__(command_prefix=commands.when_mentioned, intents=intents, tree_cls=CourseTree)
+    super().__init__(
+      command_prefix=commands.when_mentioned,
+      intents=intents,
+      tree_cls=CourseTree,
+      allowed_mentions=discord.AllowedMentions.none(),  # replies echo user input; `<@id>` in it must not ping
+    )
     self.sfu = sfu
     self.settings = settings
     self.tree.error(handle_app_command_error)

@@ -84,7 +84,8 @@ class Courses(commands.Cog):
           offerings_list.append(f"• **{term}** - Instructors: {', '.join(instructors)}")
         else:
           offerings_list.append(f"• **{term} - No instructors listed**")
-      embed.add_field(name="Recent Offerings", value="\n".join(offerings_list), inline=False)
+      value = presentation.fit_lines(offerings_list, presentation.FIELD_VALUE_LIMIT)  # big courses list 30+ instructors
+      embed.add_field(name="Recent Offerings", value=value, inline=False)
     else:
       embed.add_field(name="Recent Offerings Found", value="No offerings available", inline=False)
     embed.add_field(name="Credits", value=course['units'] or "N/A", inline=True)

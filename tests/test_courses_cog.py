@@ -83,6 +83,21 @@ async def test_course_shows_four_most_recent_offerings(cog, api, cmpt120):
 
 
 @pytest.mark.asyncio
+async def test_course_offerings_fit_in_one_field(cog, api, cmpt120):
+  course = {
+    **cmpt120[0],
+    "offerings": [{"term": f"Fall {2020 + i}", "instructors": ["Instructor Name"] * 40} for i in range(4)],
+  }
+  api.respond(lambda: web.json_response([course]))  # like EDUC 401W, whose instructor lists overflowed the field
+  interaction = make_interaction()
+  await run_course(cog, interaction, "CMPT", "120")
+
+  _, embed = sent(interaction)
+  value = next(f.value for f in embed.fields if f.name == "Recent Offerings")
+  assert len(value) <= 1024 and value.endswith("more")
+
+
+@pytest.mark.asyncio
 async def test_course_sends_dept_and_number_to_api(cog, api, cmpt120):
   api.respond(lambda: web.json_response(cmpt120))
   await run_course(cog, make_interaction(), "CMPT", " 120 ")
