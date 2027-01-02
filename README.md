@@ -98,8 +98,8 @@ Everything is read from environment variables (`.env` locally, App Runner settin
 | `DISCORD_TOKEN` | yes | | Bot token |
 | `GUILD_ID` | yes | | Server Study Guard runs in |
 | `STUDY_TIME_VC_CHANNEL_ID` | yes | | Study-time voice channel |
-| `STUDY_TIME_TEXT_CHANNEL_ID` | yes | | Channel for startup and restart notices |
-| `MODERATION_REPORT_VC_CHANNEL_ID` | yes | | Channel for moderation reports |
+| `STUDY_TIME_TEXT_CHANNEL_ID` | yes | | Channel for restart notices |
+| `MODERATION_REPORT_VC_CHANNEL_ID` | yes | | Channel for moderation reports and startup notices |
 | `STUDY_TIME_ROLE_NAME` | yes | | Name of the study-time role |
 | `STUDY_TIME_VC_JOIN_LIMIT_COUNT` | no | 5 | Joins allowed per window |
 | `STUDY_TIME_VC_JOIN_LIMIT_WINDOW_SECONDS` | no | 60 | Join-limit window |
@@ -141,7 +141,7 @@ Repository settings the workflow needs:
 - Secrets: `AWS_ROLE_ARN`, `APP_RUNNER_SERVICE_ARN`
 - Variables: `AWS_REGION`, `ECR_REPOSITORY_NAME`
 
-**During a deploy** the old and new copies are both online for several minutes. The new copy posts a startup notice in the study-time text channel; the old copy sees it and stops handling commands and Study Guard, so nothing is answered twice.
+**During a deploy** the old and new copies are both online for several minutes. The new copy posts a startup notice in the moderation channel; the old copy sees it and stops handling commands and Study Guard, so nothing is answered twice.
 
 **Monitoring:** a CloudWatch metric filter counts `ERROR` log lines, and an alarm emails through SNS when any appear.
 

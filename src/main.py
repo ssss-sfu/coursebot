@@ -54,8 +54,9 @@ class CourseBot(commands.Bot):
     log.info("Bot is online as %s", self.user)
     await self.study_guard.sync_roles()  # re-sync roles on every reconnect; joins/leaves can be missed while offline
     if self.startup_message is None:  # announce once per process, or a reconnect looks like a newer copy
+      # don't delete: during a deploy the old copy stands down when it sees this (is_newer_startup)
       self.startup_message = await send_channel_message(
-        self, self.settings.study_time_config.text_channel_id, 'study time should be working now...'
+        self, self.settings.study_time_config.moderation_channel_id, 'study time should be working now...'
       )
 
   async def on_message(self, message):

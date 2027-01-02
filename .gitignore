@@ -8,3 +8,7 @@ venv/
 graphify-out/
 .claude
 CLAUDE.md
+
+.pytest_cache/
+.ruff_cache/
+.DS_Store

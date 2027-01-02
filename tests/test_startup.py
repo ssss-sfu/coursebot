@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from aiohttp import test_utils
@@ -30,6 +31,19 @@ async def test_course_bot_builds_and_handles_events(session, valid_env):
   assert await bot.tree.interaction_check(None)
   bot.superseded = True
   assert not await bot.tree.interaction_check(None)
+
+
+@pytest.mark.asyncio
+async def test_startup_is_announced_once_to_moderators_not_the_study_chat(session, valid_env, monkeypatch):
+  settings = config.load(valid_env)
+  bot = CourseBot(SFUClient(session, base_url="http://unused"), settings)
+  send = AsyncMock(return_value=message(100))
+  monkeypatch.setattr("src.main.send_channel_message", send)
+  monkeypatch.setattr(bot.study_guard, "sync_roles", AsyncMock())
+  await bot.on_ready()
+  await bot.on_ready()  # a reconnect
+  assert [call.args[1] for call in send.await_args_list] == [settings.study_time_config.moderation_channel_id]
+  assert bot.startup_message.id == 100  # kept, so this copy can spot a newer one
 
 
 def voice(channel_id):
