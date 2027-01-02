@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 # using dataclasses to standardize the config
-from datetime import timedelta
+from datetime import date, timedelta
 
 
 @dataclass(frozen=True)  # immutable and hashable
@@ -24,9 +24,18 @@ class StudyTimeConfig:
 
 
 @dataclass(frozen=True)
+class LeetCodeConfig:
+  guild_id: int
+  channel_id: int
+  role_id: int
+  start_date: date
+
+
+@dataclass(frozen=True)
 class Config:
   discord_token: str
   study_time_config: StudyTimeConfig
+  leetcode: LeetCodeConfig | None = None
 
 
 def _int(env, name: str, default: int) -> int:
@@ -37,6 +46,35 @@ def _int(env, name: str, default: int) -> int:
     return int(raw)
   except ValueError:
     raise RuntimeError(f"{name} must be an integer, got {raw} instead") from None
+
+
+# Reads the LEETCODE_ settings. If none of them are set, LC is off.
+def load_leetcode(env: Mapping[str, str] | None = None) -> LeetCodeConfig | None:
+  values = {
+    "LEETCODE_GUILD_ID": env.get("LEETCODE_GUILD_ID", ""),
+    "LEETCODE_CHANNEL_ID": env.get("LEETCODE_CHANNEL_ID", ""),
+    "LEETCODE_ROLE_ID": env.get("LEETCODE_ROLE_ID", ""),
+    "LEETCODE_START_DATE": env.get("LEETCODE_START_DATE", ""),
+  }
+  missing = [name for name, value in values.items() if not value]
+  if len(missing) == len(values):
+    return None
+  if missing:
+    raise RuntimeError(f"Invalid .env config: missing {', '.join(missing)}")
+
+  try:
+    start_date = date.fromisoformat(values["LEETCODE_START_DATE"])
+  except ValueError:
+    raise RuntimeError("LEETCODE_START_DATE must look like 2027-01-10") from None
+  if start_date.strftime("%A") != "Sunday":
+    raise RuntimeError("LEETCODE_START_DATE must be a Sunday")
+
+  return LeetCodeConfig(
+    guild_id=_int(env, "LEETCODE_GUILD_ID", 0),
+    channel_id=_int(env, "LEETCODE_CHANNEL_ID", 0),
+    role_id=_int(env, "LEETCODE_ROLE_ID", 0),
+    start_date=start_date,
+  )
 
 
 def load(env: Mapping[str, str] | None = None) -> Config:
@@ -112,4 +150,5 @@ def load(env: Mapping[str, str] | None = None) -> Config:
       short_stay_window_td=timedelta(seconds=short_stay_window_s),
       cleanup_interval_s=cleanup_interval_s,
     ),
+    leetcode=load_leetcode(env),
   )

@@ -1,6 +1,8 @@
+from datetime import date
+
 import pytest
 
-from src.config import load
+from src.config import LeetCodeConfig, load
 
 
 def test_loads_valid_config(valid_env):
@@ -52,3 +54,32 @@ def test_non_positive_join_limit_count_raises_error(valid_env):
 def test_short_stay_incorrect_boundaries_raises_error(valid_env):
   with pytest.raises(RuntimeError, match='STUDY_TIME_VC_SHORT_STAY_SECONDS'):
     load({**valid_env, 'STUDY_TIME_VC_SHORT_STAY_SECONDS': '200'})
+
+
+LEETCODE_ENV = {
+  'LEETCODE_GUILD_ID': '10',
+  'LEETCODE_CHANNEL_ID': '11',
+  'LEETCODE_ROLE_ID': '12',
+  'LEETCODE_START_DATE': '2027-01-10',
+}
+
+
+def test_leetcode_is_off_when_nothing_is_set(valid_env):
+  assert load(valid_env).leetcode is None
+
+
+def test_leetcode_config_loads(valid_env):
+  leetcode = load({**valid_env, **LEETCODE_ENV}).leetcode
+  assert leetcode == LeetCodeConfig(guild_id=10, channel_id=11, role_id=12, start_date=date(2027, 1, 10))
+
+
+@pytest.mark.parametrize('name', LEETCODE_ENV)
+def test_half_configured_leetcode_raises_error(valid_env, name):
+  with pytest.raises(RuntimeError, match=name):
+    load({**valid_env, **LEETCODE_ENV, name: ''})
+
+
+@pytest.mark.parametrize('start_date', ['2027-01-11', 'next sunday'])  # a Monday, and not a date
+def test_leetcode_start_date_must_be_a_sunday(valid_env, start_date):
+  with pytest.raises(RuntimeError, match='LEETCODE_START_DATE'):
+    load({**valid_env, **LEETCODE_ENV, 'LEETCODE_START_DATE': start_date})

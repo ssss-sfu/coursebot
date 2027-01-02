@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 
 from src import config
 from src.cogs.courses import Courses
+from src.cogs.leetcode import LeetCode
 from src.cogs.study_guard import StudyGuard, send_channel_message
 from src.errors import handle_app_command_error
 from src.health import run_health_server
@@ -43,8 +44,18 @@ class CourseBot(commands.Bot):
   async def setup_hook(self):
     await self.add_cog(Courses(self.sfu))
     await self.add_cog(self.study_guard)
+    await self.sync_commands()
+
+    if self.settings.leetcode is not None:
+      # registered in one server only, so no other server can see the /lc commands
+      guild = discord.Object(id=self.settings.leetcode.guild_id)
+      await self.add_cog(LeetCode(self.settings.leetcode), guild=guild)
+      await self.sync_commands(guild)
+
+  # send our commands to discord: the global ones, or one server's if a guild is given.
+  async def sync_commands(self, guild: discord.Object | None = None):
     try:
-      synced = await self.tree.sync()
+      synced = await self.tree.sync(guild=guild)
     except discord.HTTPException:
       log.exception("Command sync failed; the commands from the last sync stay registered")
       return

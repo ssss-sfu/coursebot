@@ -1,5 +1,9 @@
 import random
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+VANCOUVER = ZoneInfo("America/Vancouver")
+POST_HOUR = 10  # new dailies start at 10am PDT
 
 TOPICS = [
   ("Hash table", {"hash-table"}),
@@ -67,3 +71,11 @@ def problem_for(schedule: list[dict], start: date, day: date) -> dict | None:
   if index < 0 or index >= len(schedule):
     return None
   return schedule[index]
+
+
+# which day's problem is active, before 10am PDT, it's the previous day's problem.
+def daily_date(now: datetime) -> date:
+  local = now.astimezone(VANCOUVER)
+  if local.hour < POST_HOUR:
+    return local.date() - timedelta(days=1)
+  return local.date()
